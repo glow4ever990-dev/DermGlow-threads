@@ -125,26 +125,33 @@ def create(text, media, tag=None):
     return new(media_type="CAROUSEL", children=",".join(kids), **extra)
 
 
+SLOTS = [(11, 15), (19, 23)]   # 布里斯本時間：中午一串、晚上一串，一天 2 串（1128 從一天 5～6 串降下來）
+
+
+def slot_of(bne):
+    for i, (a, b) in enumerate(SLOTS):
+        if a <= bne.tm_hour < b:
+            return i
+    return None
+
+
 def should_post_now():
-    """自癒式定時：GitHub 跳過幾次也沒關係，下個小時會自動補上
-    規則：全天不間斷，距上次至少 4 小時、一天最多 6 串"""
+    """自癒式定時：每 30 分鐘被叫一次，落在時段裡、這個時段今天還沒發，就發
+    GitHub 跳過幾次也沒關係，同一個時段內下一次會補上"""
     now = time.time()
     bne = time.gmtime(now + 10 * 3600)          # 布里斯本固定 UTC+10
+    slot = slot_of(bne)
+    if slot is None:
+        return False, "不在發布時段（布里斯本 11–15 點、19–23 點）"
     if not LOG.exists():
         return True, ""
-    rows = [r.split(",") for r in LOG.read_text("utf-8").splitlines()[1:] if r.strip()]
     today = time.strftime("%Y-%m-%d", bne)
-    sent, last = 0, 0
-    for r in rows:
-        t = calendar.timegm(time.strptime(r[0], "%Y-%m-%d %H:%M"))
-        last = max(last, t)
-        if time.strftime("%Y-%m-%d", time.gmtime(t + 10 * 3600)) == today:
-            sent += 1
-    if sent >= 6:
-        return False, f"今天已經發了 {sent} 串"
-    gap = (now - last) / 3600
-    if gap < 4:
-        return False, f"距上次發布才 {gap:.1f} 小時，還不到 4 小時"
+    for r in LOG.read_text("utf-8").splitlines()[1:]:
+        if not r.strip():
+            continue
+        t = time.gmtime(calendar.timegm(time.strptime(r.split(",")[0], "%Y-%m-%d %H:%M")) + 10 * 3600)
+        if time.strftime("%Y-%m-%d", t) == today and slot_of(t) == slot:
+            return False, "這個時段今天已經發過了"
     return True, ""
 
 

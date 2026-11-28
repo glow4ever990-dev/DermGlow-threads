@@ -29,11 +29,13 @@ if [ ${#STRAY[@]} -gt 0 ]; then
   done
   TARGET="草稿$NO.txt"
 else
-  # 有圖沒文案的編號，優先補文案
+  # 有圖、草稿還是空白的編號，優先補文案
+  # （圖片編號時會順手建空白草稿；連草稿都沒有的是放行了的純圖貼文，不去動它，
+  #   不然妳的純文字會被編進那個號碼、配上那張圖）
   TARGET=""
   for f in *.jpg *.jpeg *.png *.mp4 *.mov; do
     KEY="${${f:r}%%-*}"
-    [ -e "$KEY.txt" ] || [ -e "草稿$KEY.txt" ] || { TARGET="草稿$KEY.txt"; break; }
+    [ -e "草稿$KEY.txt" ] && [ ! -s "草稿$KEY.txt" ] && { TARGET="草稿$KEY.txt"; break; }
   done
   [ -n "$TARGET" ] || TARGET="草稿$NO.txt"
   echo "這一篇是：$TARGET"
