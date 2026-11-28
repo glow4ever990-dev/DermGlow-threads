@@ -42,7 +42,7 @@ echo "正在跟雲端同步……"
 if git pull -q --rebase && git push -q; then
   echo ""
   echo "✅ 完成！$COUNT 篇已在雲端排隊"
-  echo "   發布時間：全天不間斷，每 4 小時一串，一天最多 6 串"
+  echo "   發布時間：每天中午、晚上各一串（布里斯本 11–15 點、19–23 點）"
 else
   echo ""
   echo "❌ 同步失敗。把上面的紅字截圖問 Claude。"
