@@ -7,11 +7,29 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - name: 刷新并写回 secret
+      - name: 刷新 Threads 金钥并写回 secret
         env:
           OLD: ${{ secrets.THREADS_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           NEW=$(curl -s "https://graph.threads.net/refresh_access_token?grant_type=th_refresh_token&access_token=$OLD" | jq -r .access_token)
-          if [ -z "$NEW" ] || [ "$NEW" = "null" ]; then echo "刷新失败"; exit 1; fi
+          if [ -z "$NEW" ] || [ "$NEW" = "null" ]; then echo "Threads 刷新失败"; exit 1; fi
           gh secret set THREADS_TOKEN --body "$NEW" --repo "$GITHUB_REPOSITORY"
+
+      # 1217 加：IG 金钥也是 60 天，以前要手动换，11/23 过期没人发现，IG 停了半个多月
+      # 只有还没过期的金钥能续；已经过期的只能去 Meta 后台重新产生
+      - name: 刷新 Instagram 金钥并写回 secret
+        if: always()
+        env:
+          OLD: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          RESP=$(curl -s "https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=$OLD")
+          NEW=$(echo "$RESP" | jq -r .access_token)
+          if [ -z "$NEW" ] || [ "$NEW" = "null" ]; then
+            echo "IG 刷新失败：$(echo "$RESP" | jq -r '.error.message // "未知错误"')"
+            echo "如果写的是 expired，就要去 Meta 后台重新产生 IG 金钥，更新 IG_TOKEN"
+            exit 1
+          fi
+          gh secret set IG_TOKEN --body "$NEW" --repo "$GITHUB_REPOSITORY"
+          echo "IG 金钥已续期，新的有效 $(( $(echo "$RESP" | jq -r .expires_in) / 86400 )) 天"
