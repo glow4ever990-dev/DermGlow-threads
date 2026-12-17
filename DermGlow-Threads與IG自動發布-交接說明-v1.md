@@ -1,6 +1,6 @@
 # DermGlow｜Threads 與 Instagram 自動發布系統 — 交接說明 v1
 
-最後更新：2026-11-28（v1.2）
+最後更新：2026-12-17（v1.3）
 專案位置：本機 ~/threads-autopost ＋ GitHub 倉庫 glow4ever990-dev/DermGlow-threads
 用途：黃金海岸美容工作室 DermGlow 的社群自動發文
 
@@ -27,7 +27,7 @@
 GitHub Secrets（在倉庫 Settings → Secrets → Actions）：
 
 - `THREADS_TOKEN` — Threads 金鑰，60 天到期，每月 1、15 號自動續期
-- `IG_TOKEN` — Instagram 金鑰，60 天到期，**到期要手動換**
+- `IG_TOKEN` — Instagram 金鑰，60 天到期，2026-12-17 起跟 Threads 一起每月 1、15 號自動續期（只能續還沒過期的；已經過期就要去 Meta 後台重新產生）
 - `GH_PAT` — 給續期用
 
 外部定時：cron-job.org 每 30 分鐘打一次 GitHub API 觸發；它用的 PAT **2026-12-23 到期**，到期要換。
