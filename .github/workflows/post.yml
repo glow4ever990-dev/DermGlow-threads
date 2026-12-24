@@ -1,7 +1,11 @@
 name: Daily Threads Post
 on:
-  # 定时由 cron-job.org 每 30 分钟触发（GitHub 自己的 schedule 会跳过，还会跟外部触发撞车）
-  workflow_dispatch:       # 手动或外部定时服务触发
+  # 1225 改：原本只靠 cron-job.org 触发，它的 GitHub 钥匙 12/23 到期，12/24 起整个停了
+  # 现在 GitHub 自己定时触发：只在发布时段（布里斯本 11–15、19–23 点 = UTC 1–5、9–13 点）每 30 分钟一次
+  # GitHub 偶尔会晚到或跳过，时段内有 8 次机会，post.py 会判断「这个时段发过没有」，不会重复发
+  schedule:
+    - cron: "7,37 1-4,9-12 * * *"
+  workflow_dispatch:       # 手动触发（cron-job.org 如果换了新钥匙也还能用，跟这里不会重复发）
     inputs:
       force:
         description: "不管节奏规则，立刻发一串"
