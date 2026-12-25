@@ -125,7 +125,7 @@ def create(text, media, tag=None):
     return new(media_type="CAROUSEL", children=",".join(kids), **extra)
 
 
-SLOTS = [(11, 15), (19, 23)]   # 布里斯本時間：中午一串、晚上一串，一天 2 串（1128 從一天 5～6 串降下來）
+SLOTS = [(9, 11), (11, 13), (13, 15), (17, 19), (19, 21), (21, 23)]   # 布里斯本時間，一天 6 串（1225 用戶令，從 2 串調上來）
 
 
 def slot_of(bne):
@@ -142,7 +142,7 @@ def should_post_now():
     bne = time.gmtime(now + 10 * 3600)          # 布里斯本固定 UTC+10
     slot = slot_of(bne)
     if slot is None:
-        return False, "不在發布時段（布里斯本 11–15 點、19–23 點）"
+        return False, "不在發布時段（布里斯本 9–15 點、17–23 點，每 2 小時一篇）"
     if not LOG.exists():
         return True, ""
     today = time.strftime("%Y-%m-%d", bne)
