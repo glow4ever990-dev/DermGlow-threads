@@ -22,7 +22,7 @@
 | Instagram 帳號 | `dermglowskincare.au`（創作者帳號） |
 | GitHub 帳號 | `glow4ever990-dev`（與主信箱隔離，不得使用 ay12n5@gmail.com） |
 | 倉庫 | https://github.com/glow4ever990-dev/DermGlow-threads （公開，圖片要公開才發得出去） |
-| Meta 應用 | DermGlow-Poster（Threads）、同一應用內的 Instagram 使用案例 |
+| Meta 應用 | DermGlow-Poster（應用程式編號 1630096471856817），同一應用內有 Threads、Instagram 兩個使用案例。後台：https://developers.facebook.com/apps/1630096471856817/use_cases/ （用 Chrome 已登入的那個 Facebook 帳號；glow4ever990@gmail.com 不是開發者帳號） |
 
 GitHub Secrets（在倉庫 Settings → Secrets → Actions）：
 
